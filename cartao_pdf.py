@@ -37,19 +37,37 @@ def _posicoes_das_colunas(largura_total):
 def _texto_centralizado(pagina, texto, x0, x1, y, tamanho=8, negrito=False):
     if not texto:
         return
+    texto = str(texto)
     fonte = FONTE_NEGRITO if negrito else FONTE
-    largura = pymupdf.get_text_length(str(texto), fontname=fonte, fontsize=tamanho)
+    disponivel = (x1 - x0) - 10  # folga para não encostar nas linhas da tabela
 
-    # Reduz a fonte se o texto não couber na coluna (ocorrências longas)
-    disponivel = (x1 - x0) - 4
-    while largura > disponivel and tamanho > 5:
+    def largura(t, tam):
+        return pymupdf.get_text_length(t, fontname=fonte, fontsize=tam)
+
+    def escrever(t, tam, linha_y):
+        pagina.insert_text((x0 + ((x1 - x0) - largura(t, tam)) / 2, linha_y),
+                           t, fontname=fonte, fontsize=tam, color=PRETO)
+
+    # Reduz a fonte até caber, sem ficar ilegível
+    while largura(texto, tamanho) > disponivel and tamanho > 6:
         tamanho -= 0.5
-        largura = pymupdf.get_text_length(str(texto), fontname=fonte, fontsize=tamanho)
+    if largura(texto, tamanho) <= disponivel:
+        escrever(texto, tamanho, y)
+        return
 
-    pagina.insert_text(
-        (x0 + ((x1 - x0) - largura) / 2, y),
-        str(texto), fontname=fonte, fontsize=tamanho, color=PRETO,
-    )
+    # Ainda não coube: quebra em duas linhas dentro da mesma célula
+    palavras = texto.split()
+    for corte in range(len(palavras) - 1, 0, -1):
+        cima, baixo = " ".join(palavras[:corte]), " ".join(palavras[corte:])
+        if largura(cima, 5.5) <= disponivel and largura(baixo, 5.5) <= disponivel:
+            escrever(cima, 5.5, y - 3.5)
+            escrever(baixo, 5.5, y + 2.5)
+            return
+
+    # Último recurso: corta o texto para nunca invadir a coluna vizinha
+    while texto and largura(texto + "…", 5.5) > disponivel:
+        texto = texto[:-1]
+    escrever(texto.rstrip() + "…", 5.5, y)
 
 
 def desenhar_cartao(pagina, cartao):

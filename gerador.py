@@ -87,8 +87,8 @@ MESES_PT = {
 }
 
 _TRADUCAO_FERIADOS = {
-    "New Year's Day": "CONFRATERNIZAÇÃO UNIVERSAL",
-    "New Year's Day (observed)": "CONFRATERNIZAÇÃO UNIVERSAL",
+    "New Year's Day": "CONFRATERNIZAÇÃO",
+    "New Year's Day (observed)": "CONFRATERNIZAÇÃO",
     "Carnival": "CARNAVAL",
     "Carnival Monday": "CARNAVAL",
     "Carnival Tuesday": "CARNAVAL",
@@ -109,6 +109,13 @@ _TRADUCAO_FERIADOS = {
     "Republic Proclamation Day": "PROCLAMAÇÃO DA REPÚBLICA",
     "Christmas Day": "NATAL",
     "Christmas": "NATAL",
+    # Nomes longos demais para a coluna do cartão
+    "Dia Nacional de Zumbi e da Consciência Negra": "CONSCIÊNCIA NEGRA",
+    "Dia do Trabalhador": "DIA DO TRABALHO",
+    "Confraternização Universal": "CONFRATERNIZAÇÃO",
+    "Independência do Brasil": "INDEPENDÊNCIA",
+    "Nossa Senhora Aparecida": "N. SRA. APARECIDA",
+    "Proclamação da República": "PROCL. REPÚBLICA",
 }
 
 
