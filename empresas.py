@@ -86,6 +86,29 @@ EMPRESAS = {
             "saida": True,
         },
     },
+    "AGROMINAS": {
+        "nome": "AGROMINAS SERVICOS AGRICOLA LTDA",
+        "cnpj": "46.571.309/0001-32",
+        # Mesma jornada e mesmo modelo de cartão da Montsul
+        "modelo": "CARTÃO PONTO - MONTSUL.xlsx",
+        "espelho_de_jornada": True,
+        "dias_trabalhados": [SEGUNDA, TERCA, QUARTA, QUINTA, SEXTA],
+        "horario_padrao": {
+            "entrada": "07:00",
+            "saida_almoco": "12:00",
+            "volta_almoco": "13:00",
+            "saida": "17:00",
+        },
+        "horario_excecoes": {
+            SEXTA: {"saida": "16:00"},
+        },
+        "variacoes": {
+            "entrada": True,
+            "saida_almoco": False,
+            "volta_almoco": False,
+            "saida": True,
+        },
+    },
 }
 
 
