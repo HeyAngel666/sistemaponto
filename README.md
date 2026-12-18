@@ -40,6 +40,11 @@ desligamento saem marcados como DESLIGADO.
    da pasta do sistema, que a atualização não apaga.
 5. **Gerar todos os cartões**.
 
+Depois de gerar, o sistema **confere sozinho** o PDF contra o holerite
+(faltas, DSR, afastamento, férias, horários da escala, horas extras e dias
+pagos) e avisa se encontrar divergência. Para conferir um PDF à parte:
+`python conferencia.py HOLERITE.pdf CARTOES.pdf`.
+
 Sai **um PDF só com todos os cartões** (uma página por funcionário),
 pronto para mandar direto para a impressora. O nome do arquivo leva o mês
 e a empresa, por exemplo `Cartões 09-2026 - VAGNER.pdf`.
@@ -175,6 +180,7 @@ funciona do mesmo jeito e não é bloqueado.
 | `holerite.py` | Leitura dos holerites em PDF |
 | `cartao_pdf.py` | Monta o PDF único para impressão |
 | `ferias.py` | Guarda os períodos de férias já informados |
+| `conferencia.py` | Confere o PDF de cartões contra o holerite |
 | `letras_holerite.json` | Tabela que decifra o texto do holerite |
 | `modelo/` | Planilha modelo do cartão |
 | `cartoes/` | Cartões gerados |

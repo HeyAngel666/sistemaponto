@@ -10,6 +10,7 @@ from pathlib import Path
 from tkinter import StringVar, Tk, filedialog, messagebox, simpledialog, ttk
 
 import cartao_pdf
+import conferencia
 import empresas as cadastro
 import ferias
 import holerite
@@ -317,6 +318,7 @@ class AplicacaoCartaoPonto:
         self.lista_holerite.configure(yscrollcommand=rolagem.set)
 
         self.registros_holerite = []
+        self.caminho_holerite = None
 
     def _montar_aba_lote(self, pai):
         explicacao = ttk.Labelframe(pai, text=" Como funciona ", padding=14)
@@ -460,6 +462,7 @@ class AplicacaoCartaoPonto:
             self._aplicar_ferias_guardadas(registro)
 
         self.registros_holerite = registros
+        self.caminho_holerite = caminho
         self._recarregar_lista_holerite()
 
         self.btn_gerar_holerite.configure(state="normal")
@@ -634,7 +637,7 @@ class AplicacaoCartaoPonto:
 
         self.btn_importar.configure(state="disabled")
         threading.Thread(
-            target=self._processar_lote, args=(trabalhos,), daemon=True
+            target=self._processar_lote, args=(trabalhos, self.caminho_holerite), daemon=True
         ).start()
 
     def criar_planilha_modelo(self):
@@ -685,7 +688,7 @@ class AplicacaoCartaoPonto:
             target=self._processar_lote, args=(registros,), daemon=True
         ).start()
 
-    def _processar_lote(self, registros):
+    def _processar_lote(self, registros, caminho_holerite=None):
         """Roda fora da tela; manda os resultados pela fila.
 
         Nada aqui pode ler ou escrever na tela — nem variáveis do tkinter.
@@ -727,7 +730,20 @@ class AplicacaoCartaoPonto:
                 falhas += len(montados)
                 montados = []
 
-        self.fila.put(("fim", len(montados), falhas, arquivo_pdf or pasta))
+        # Confere o PDF gerado contra o holerite, lendo o arquivo de volta
+        relatorio = None
+        if arquivo_pdf and caminho_holerite:
+            self.fila.put(("status", "Conferindo os cartões contra o holerite..."))
+            try:
+                relatorio = conferencia.conferir(caminho_holerite, arquivo_pdf)
+                for item in relatorio.erros:
+                    self.fila.put(("linha", "— CONFERÊNCIA —", f"ERRO: {item}"))
+                for item in relatorio.avisos:
+                    self.fila.put(("linha", "— CONFERÊNCIA —", f"AVISO: {item}"))
+            except Exception as erro:
+                self.fila.put(("linha", "— CONFERÊNCIA —", f"ERRO ao conferir: {erro}"))
+
+        self.fila.put(("fim", len(montados), falhas, arquivo_pdf or pasta, relatorio))
 
     def _consumir_fila(self):
         """Só a tela mexe na tela: lê o que as gerações produziram."""
@@ -742,16 +758,29 @@ class AplicacaoCartaoPonto:
                 elif mensagem[0] == "status":
                     self.var_status.set(mensagem[1])
                 elif mensagem[0] == "fim":
-                    gerados, falhas, pasta = mensagem[1], mensagem[2], mensagem[3]
+                    gerados, falhas, pasta, relatorio = mensagem[1:5]
                     self.btn_importar.configure(state="normal")
                     self.var_status.set(
                         f"Concluído: {gerados} cartão(ões) gerado(s), {falhas} com erro."
                     )
-                    messagebox.showinfo(
-                        "Geração concluída",
+                    texto = (
                         f"{gerados} cartão(ões) gerado(s).\n{falhas} com erro.\n\n"
-                        f"Arquivo: {pasta}",
+                        f"Arquivo: {pasta}"
                     )
+                    if relatorio is None:
+                        messagebox.showinfo("Geração concluída", texto)
+                    elif relatorio.ok:
+                        messagebox.showinfo(
+                            "Geração concluída",
+                            texto + f"\n\nConferência: os {relatorio.cartoes} cartões batem "
+                            f"com o holerite. Avisos: {len(relatorio.avisos)}.",
+                        )
+                    else:
+                        messagebox.showwarning(
+                            "Conferência encontrou divergências",
+                            texto + f"\n\nA conferência achou {len(relatorio.erros)} "
+                            "divergência(s) com o holerite. Veja a lista antes de enviar.",
+                        )
         except queue.Empty:
             pass
 
