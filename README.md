@@ -70,9 +70,9 @@ Ele lembra a última pasta usada e já abre nela na próxima vez.
 | MONTSUL — Montsul Montagens e Locações LTDA | Segunda a sexta | 07:00 às 17:00 (almoço 12:00-13:00) · sexta até 16:00 |
 | VAGNER — Vagner Bento Pereira | Segunda a sábado | 06:00 às 14:20 (almoço 11:00-12:00) |
 | AGROBENTO — Agro Bento Serviços Agrícola LTDA | Segunda a sábado | 06:00 às 14:20 (almoço 11:00-12:00) · usa o modelo da Vagner |
-| AGROMINAS — Agrominas Serviços Agrícola LTDA | Segunda a sexta | 07:00 às 17:00 (almoço 12:00-13:00) · sexta até 16:00 · usa o modelo da Montsul |
+| AGROMINAS — Agrominas Serviços Agrícola LTDA | Segunda a sábado | 06:00 às 14:20 (almoço 11:00-12:00) · usa o modelo da Vagner |
 
-**Jornada de 42h a partir de 16/12/2026:** na Montsul e na Agrominas, de
+**Jornada de 42h a partir de 16/12/2026:** na Montsul, de
 segunda a quinta a saída passa das 17:00 para as 16:30 (sexta continua
 16:00). O sistema aplica o horário certo em cada dia, e no mês da mudança o
 cartão traz uma nota com a data abaixo do espelho da jornada.
