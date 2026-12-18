@@ -72,6 +72,11 @@ Ele lembra a última pasta usada e já abre nela na próxima vez.
 | AGROBENTO — Agro Bento Serviços Agrícola LTDA | Segunda a sábado | 06:00 às 14:20 (almoço 11:00-12:00) · usa o modelo da Vagner |
 | AGROMINAS — Agrominas Serviços Agrícola LTDA | Segunda a sexta | 07:00 às 17:00 (almoço 12:00-13:00) · sexta até 16:00 · usa o modelo da Montsul |
 
+**Jornada de 42h a partir de 16/12/2026:** na Montsul e na Agrominas, de
+segunda a quinta a saída passa das 17:00 para as 16:30 (sexta continua
+16:00). O sistema aplica o horário certo em cada dia, e no mês da mudança o
+cartão traz uma nota com a data abaixo do espelho da jornada.
+
 Cada empresa tem seu próprio modelo de cartão, na pasta `modelo`. O da
 Montsul traz o **espelho da jornada** no rodapé, preenchido a partir do
 horário cadastrado.

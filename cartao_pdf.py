@@ -143,7 +143,9 @@ def desenhar_cartao(pagina, cartao):
     y += 34
 
     if cartao.get("espelho"):
-        desenhar_espelho(pagina, cartao["espelho"], x, y)
+        y = desenhar_espelho(pagina, cartao["espelho"], x, y)
+    if cartao.get("nota_jornada"):
+        _texto_centralizado(pagina, cartao["nota_jornada"], x[0], x[-1], y + 11, 7)
 
 
 def desenhar_espelho(pagina, espelho, x, y):
@@ -172,6 +174,8 @@ def desenhar_espelho(pagina, espelho, x, y):
     for posicao in (x[1], x[2], x[3], x[5]):
         pagina.draw_line(pymupdf.Point(posicao, topo), pymupdf.Point(posicao, y),
                          color=CINZA, width=0.4)
+    return y
+
 
 
 def gerar_pdf(cartoes, caminho):

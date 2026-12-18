@@ -10,18 +10,20 @@ import random
 from itertools import combinations
 import re
 import sys
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 import holidays
 from openpyxl import load_workbook
 
+from empresas import SEGUNDA as SEGUNDA_FEIRA
 from empresas import (
     DOMINGO,
     NOME_DIA_SEMANA,
     cabecalho_empresa,
     espelho_de_jornada,
     horario_do_dia,
+    mudanca_no_periodo,
     obter_empresa,
 )
 
@@ -352,7 +354,11 @@ def montar_cartao(empresa_codigo, nome, mes, ano, horas_extras=0, faltas=0,
     return {
         "empresa_codigo": str(empresa_codigo).strip().upper(),
         "empresa": cabecalho_empresa(empresa),
-        "espelho": espelho_de_jornada(empresa) if empresa["espelho_de_jornada"] else None,
+        # o espelho mostra a jornada que vale no fim do mês; se ela mudou no
+        # meio do mês, o cartão leva uma nota com a data da mudança
+        "espelho": espelho_de_jornada(empresa, date(ano, mes, ultimo_dia_mes))
+        if empresa["espelho_de_jornada"] else None,
+        "nota_jornada": _nota_de_mudanca(empresa, ano, mes, ultimo_dia_mes),
         "nome": nome,
         "competencia": f"{MESES_PT[mes]}/{ano}",
         "mes": mes,
@@ -433,6 +439,18 @@ def _periodo_de_afastamento(dias_afastamento, dia_inicio, dia_fim, dias_de_feria
         )
     inicio = random.choice(inicios)
     return set(range(inicio, inicio + dias_afastamento))
+
+
+def _nota_de_mudanca(empresa, ano, mes, ultimo_dia_mes):
+    mudanca = mudanca_no_periodo(empresa, date(ano, mes, 1), date(ano, mes, ultimo_dia_mes))
+    if not mudanca:
+        return None
+    antes = horario_do_dia(empresa, SEGUNDA_FEIRA, mudanca["a_partir_de"].replace(day=1))
+    return (
+        f"Jornada acima válida a partir de {mudanca['a_partir_de']:%d/%m/%Y} "
+        f"({mudanca['descricao']}). Até {mudanca['a_partir_de'] - timedelta(days=1):%d/%m}, "
+        f"saída de segunda a quinta às {antes['saida']}."
+    )
 
 
 def _ocorrencia(texto):
@@ -584,7 +602,7 @@ def salvar_em_excel(cartao, pasta_saida=None):
 
 def _marcacoes_de_dia_trabalhado(data, empresa, extra_min):
     """As seis marcações de um dia normal de trabalho."""
-    horario = horario_do_dia(empresa, data.weekday())
+    horario = horario_do_dia(empresa, data.weekday(), data.date())
     variacoes = empresa["variacoes"]
 
     marcacoes = {
@@ -614,7 +632,7 @@ def _marcacoes_de_cem_por_cento(data, empresa, minutos):
     Começa no horário de entrada da empresa e segue pelas horas lançadas,
     passando para o período da tarde quando ultrapassa o horário de almoço.
     """
-    horario = horario_do_dia(empresa, data.weekday())
+    horario = horario_do_dia(empresa, data.weekday(), data.date())
     variacoes = empresa["variacoes"]
 
     entrada = calcular_horario(horario["entrada"], variacoes.get("entrada", False))
